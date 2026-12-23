@@ -1,0 +1,80 @@
+{
+  "supportedVersion": "1.26.70",
+  "note": "",
+  "stop": {
+    "after": "time",
+    "minutes": 120
+  },
+  "favourites": [
+    {
+      "id": "a1",
+      "name": "Creative",
+      "host": "play.example.com",
+      "port": 19132,
+      "guid": 101,
+      "running": true,
+      "startError": "",
+      "info": {
+        "FavouriteID": "a1",
+        "Name": "Creative",
+        "Target": "play.example.com:19132",
+        "Online": true,
+        "Players": 3,
+        "MaxPlayers": 20,
+        "ServerVersion": "1.26.71",
+        "Transfers": 2,
+        "LastError": "",
+        "Hint": "",
+        "ConsoleChecked": true,
+        "ConsoleProblem": ""
+      },
+      "stopsAt": 1800007200
+    },
+    {
+      "id": "b2",
+      "name": "Survival",
+      "host": "survival.example.com",
+      "port": 19132,
+      "guid": 102,
+      "running": true,
+      "startError": "",
+      "info": {
+        "FavouriteID": "b2",
+        "Name": "Survival",
+        "Target": "survival.example.com:19132",
+        "Online": false,
+        "Players": 0,
+        "MaxPlayers": 0,
+        "ServerVersion": "",
+        "Transfers": 0,
+        "LastError": "no answer",
+        "Hint": "A hint.",
+        "ConsoleChecked": true,
+        "ConsoleProblem": "It has no HTTPS."
+      },
+      "stopsAt": 1800007200
+    },
+    {
+      "id": "c3",
+      "name": "Broken",
+      "host": "broken.example.com",
+      "port": 19132,
+      "guid": 103,
+      "running": false,
+      "startError": "UDP port 7551 is already in use on this device (is Minecraft running here?)",
+      "info": null,
+      "stopsAt": 0
+    },
+    {
+      "id": "d4",
+      "name": "Lobby",
+      "host": "lobby.example.com",
+      "port": 19132,
+      "guid": 104,
+      "running": false,
+      "startError": "",
+      "info": null,
+      "stopsAt": 0
+    }
+  ]
+}

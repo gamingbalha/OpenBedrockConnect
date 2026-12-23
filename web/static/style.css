@@ -1,0 +1,236 @@
+/* DM Sans ships with the program. Its license is in dm-sans-LICENSE.txt. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("dm-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: fallback;
+}
+
+:root {
+  --page: #b9c2c6;
+  --card: #e4e9ea;
+  --card-off: #cdd4d6;
+  --field: #f7f9f9;
+  --line: #2b3135;
+  --text: #15191b;
+  --muted: #3a4449;
+  --plain: #c3ccd0;
+  --green: #6cb556;
+  --on-green: #0a1407;
+  --ok: #205f14;
+  --bad: #8f1d0b;
+  --why: #634200;
+  --track: #97a2a7;
+  --knob: #e4e9ea;
+  --shine: rgb(255 255 255 / 0.75);
+  --shade: rgb(0 0 0 / 0.16);
+  --logo: #000;
+  /* What makes things look like blocks: a light edge on top, a dark one below. */
+  --raised: inset 0 3px 0 var(--shine), inset 0 -5px 0 var(--shade);
+  --sunken: inset 0 4px 0 var(--shade);
+  /* From the window's edge to the content column, so that the header lines up with it. */
+  --side: max(1.25rem, calc(50% - 29.75rem));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #202428;
+    --card: #353b40;
+    --card-off: #2a2f33;
+    --field: #1a1d20;
+    --line: #14171a;
+    --text: #f1f3f2;
+    --muted: #b4bdc1;
+    --plain: #444b52;
+    --green: #5a9e46;
+    --ok: #8fd675;
+    --bad: #ffa794;
+    --why: #ffcf6b;
+    --track: #1a1d20;
+    --knob: #99a3a8;
+    --shine: rgb(255 255 255 / 0.13);
+    --shade: rgb(0 0 0 / 0.24);
+    --logo: #fff;
+  }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+html { scroll-padding-bottom: 6rem; } /* the footer must not cover what has the keyboard focus */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 "DM Sans", sans-serif;
+}
+
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+header, footer, .banner, .fav, .window, #menu {
+  background: var(--card);
+  color: var(--text);
+  border: 3px solid var(--line);
+  box-shadow: var(--raised);
+}
+
+.banner { margin-bottom: 1rem; padding: 0.7rem 1rem 0.9rem; overflow-wrap: anywhere; }
+.bad { color: var(--bad); }
+.why { color: var(--why); }
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 1rem 0.6rem;
+  border: 3px solid var(--line);
+  border-radius: 0;
+  background: var(--green);
+  color: var(--on-green);
+  box-shadow: var(--raised);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plain { background: var(--plain); color: var(--text); }
+.plain.bad { color: var(--bad); }
+button:active, .button:active { box-shadow: var(--sunken); padding-block: 0.6rem 0.4rem; }
+@media (hover: hover) {
+  button:hover, .button:hover { filter: brightness(1.08); }
+}
+:disabled { opacity: 0.6; cursor: wait; }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.7rem var(--side) 0.95rem;
+  border-width: 0 0 3px;
+}
+#btn-menu { margin-left: auto; } /* without it, on the login page, the title is centered */
+h1 { font-size: 1.1rem; line-height: 1.35; }
+#version { font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
+
+#menu {
+  position: absolute;
+  inset: 4.7rem var(--side) auto auto;
+  margin: 0;
+  min-width: 13rem;
+  padding: 0.6rem 0.6rem 0.8rem;
+}
+#menu:popover-open { display: grid; gap: 0.35rem; }
+
+main { flex: 1; width: 100%; max-width: 62rem; margin: 0 auto; padding: 1.75rem 1.25rem 1rem; }
+footer { /* stays at the bottom of the window, the list scrolls behind it */
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem var(--side) 0.75rem;
+  border-width: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+#copyright { white-space: nowrap; }
+#copyright a { color: inherit; }
+#copyright a:hover { color: var(--text); }
+.links { display: flex; }
+.links a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--logo); }
+.links svg { width: 24px; height: 24px; }
+
+.head { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem; margin-bottom: 1.25rem; }
+.head > div { flex: 1 1 8rem; }
+.head h2 { font-size: 1.85rem; line-height: 1.15; letter-spacing: -0.015em; }
+#summary { margin-top: 0.35rem; line-height: 1.35; color: var(--muted); }
+
+#list { display: grid; gap: 0.75rem; list-style: none; }
+.fav {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.4fr) minmax(0, 1.3fr) auto auto;
+  align-items: center;
+  gap: 0.6rem 1.1rem;
+  padding: 0.85rem 1rem 1.05rem;
+}
+.fav.off { background: var(--card-off); }
+.fav.off .fav-icon { filter: grayscale(1) brightness(0.75); }
+.fav-icon { display: block; width: 64px; height: 64px; border: 3px solid var(--line); }
+.fav-name { font-size: 1.125rem; line-height: 1.3; }
+.fav p { font-size: 0.925rem; line-height: 1.4; overflow-wrap: anywhere; }
+.fav-target { color: var(--muted); letter-spacing: 0.02em; } /* DM Sans has very narrow ones, so an IP address looks cramped */
+.fav-main { display: block; line-height: 1.4; }
+.fav-main.ok { color: var(--ok); }
+.fav-facts { color: var(--muted); white-space: pre-line; }
+.fav-why { grid-column: 2 / -1; }
+.fav :empty:is(b, p) { display: none; }
+
+.fav-switch {
+  appearance: none;
+  position: relative;
+  width: 76px;
+  height: 44px;
+  margin: 0;
+  border: 3px solid var(--line);
+  border-radius: 0;
+  background: var(--track);
+  cursor: pointer;
+  forced-color-adjust: none;
+}
+.fav-switch::before { content: ""; position: absolute; inset: 0 50% 0 0; background: var(--knob); box-shadow: var(--raised); }
+.fav-switch:checked { background: var(--green); }
+.fav-switch:checked::before { inset: 0 0 0 50%; background: #f2f5f2; }
+
+.window { width: min(26rem, calc(100vw - 2rem)); padding: 1.1rem 1.1rem 1.35rem; }
+.window::backdrop { background: rgb(0 0 0 / 0.6); }
+#login-form { margin: 1.5rem auto; }
+.window h2 { margin-bottom: 1rem; font-size: 1.35rem; line-height: 1.2; }
+.window label { display: block; margin-bottom: 0.35rem; font-size: 0.925rem; font-weight: 600; }
+.window input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 0.9rem;
+  padding: 0.5rem 0.7rem;
+  border: 3px solid var(--line);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--text);
+  box-shadow: var(--sunken);
+  font: inherit;
+}
+.window input[type=number] { width: 8rem; }
+.window p { margin-bottom: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.35rem; }
+#fav-delete { margin-left: auto; }
+
+.phone-only { display: none; }
+
+@media (max-width: 760px) {
+  .wide-only { display: none; }
+  .phone-only { display: inline-flex; }
+  header { padding: 0.6rem 1rem 0.85rem; }
+  #menu { inset: 4.5rem 1rem auto auto; }
+  main { padding: 1.25rem 0.75rem 0.75rem; }
+  footer { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; padding: 0.35rem 0.75rem 0.6rem; font-size: 0.6875rem; line-height: 1.3; }
+  .links { grid-area: 1 / 2 / 3; }
+  .head h2 { font-size: 1.6rem; }
+  #summary { font-size: 0.925rem; }
+  .fav { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 0.6rem; padding: 0.75rem 0.7rem 0.95rem; }
+  .fav-icon { width: 48px; height: 48px; }
+  .fav-name { font-size: 1.025rem; }
+  .fav .fav-target { font-size: 0.8125rem; }
+  .fav-status { grid-column: 1 / 3; }
+  .fav-switch { grid-area: 1 / 3; width: 60px; }
+  .fav-edit { grid-area: 2 / 3; align-self: end; justify-content: center; width: 60px; padding-inline: 0; }
+  .fav-why { grid-column: 1 / -1; }
+}

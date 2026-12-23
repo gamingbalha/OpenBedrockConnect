@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Open Bedrock Connect</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Open Bedrock Connect</h1>
+    <p id="version"></p>
+  </div>
+  <button type="button" class="plain" id="btn-menu" popovertarget="menu" hidden>Menu</button>
+</header>
+
+<div id="menu" popover>
+  <button type="button" class="plain phone-only" data-all="start-all">Start all</button>
+  <button type="button" class="plain phone-only" data-all="stop-all">Stop all</button>
+  <button type="button" class="plain" id="btn-import">Import servers</button>
+  <a class="button plain" href="/api/export" download>Export servers</a>
+  <button type="button" class="plain" id="btn-password">Change password</button>
+  <a class="button plain" href="/licences.txt">Licences</a>
+  <button type="button" class="plain" id="btn-logout">Log out</button>
+</div>
+<input id="import-file" type="file" accept=".json,application/json" hidden>
+
+<main>
+  <p class="banner why" id="newer" hidden>A console with a newer Minecraft tried to join. Update Open Bedrock Connect.</p>
+  <p class="banner" id="message" role="alert" hidden></p>
+
+  <section id="login" hidden>
+    <form id="login-form" class="window">
+      <h2>Log in</h2>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <div class="actions">
+        <button type="submit">Log in</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="head">
+      <div>
+        <h2>Servers</h2>
+        <p id="summary"></p>
+      </div>
+      <button type="button" class="plain wide-only" data-all="start-all">Start all</button>
+      <button type="button" class="plain wide-only" data-all="stop-all">Stop all</button>
+      <button type="button" id="btn-add">Add server</button>
+    </div>
+    <p class="banner" id="empty" hidden>No servers yet. Add one to show it as a LAN world on your consoles.</p>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<footer>
+  <p id="copyright">Copyright © 2026 Ben Kasdaoui<br><a href="https://github.com/gamingbalha/OpenBedrockConnect" target="_blank" rel="noopener">Open Bedrock Connect</a>, MIT License</p>
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  <p class="links">
+    <a href="https://www.ben-makes.com" target="_blank" rel="noopener" title="Ben-Makes.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><ellipse cx="12" cy="12" rx="4.5" ry="10.5"/><path d="M1.5 12h21"/></svg></a>
+    <!-- GitHub's logo, (c) GitHub, Inc. It may link to a project, but only in black or white: brand.github.com/foundations/logo -->
+    <a href="https://github.com/gamingbalha/OpenBedrockConnect" target="_blank" rel="noopener" title="Open Bedrock Connect on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg></a>
+  </p>
+</footer>
+
+<template id="fav-template">
+  <li class="fav">
+    <svg class="fav-icon" viewBox="0 0 6 6" shape-rendering="crispEdges" aria-hidden="true"></svg>
+    <div>
+      <h3 class="fav-name"></h3>
+      <p class="fav-target"></p>
+    </div>
+    <div class="fav-status">
+      <b class="fav-main"></b>
+      <p class="fav-facts"></p>
+    </div>
+    <button type="button" class="plain fav-edit">Edit</button>
+    <input type="checkbox" role="switch" class="fav-switch">
+    <p class="fav-why why"></p>
+  </li>
+</template>
+
+<dialog id="fav-dialog" class="window" aria-labelledby="fav-dialog-title">
+  <form id="fav-form" method="dialog">
+    <h2 id="fav-dialog-title">Add server</h2>
+    <label for="fav-name">Name (shown on consoles)</label>
+    <input id="fav-name" maxlength="32" required>
+    <label for="fav-host">Address (hostname or IP)</label>
+    <input id="fav-host" required autocapitalize="off" spellcheck="false">
+    <label for="fav-port">Port</label>
+    <input id="fav-port" type="number" min="1" max="65535" value="19132" required>
+    <p class="bad" id="fav-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit" id="fav-save">Save</button>
+      <button type="button" class="plain" id="fav-cancel">Cancel</button>
+      <button type="button" class="plain bad" id="fav-delete">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pw-dialog" class="window" aria-labelledby="pw-dialog-title">
+  <form id="pw-form" method="dialog">
+    <h2 id="pw-dialog-title">Change password</h2>
+    <label for="pw-current">Current password</label>
+    <input id="pw-current" type="password" autocomplete="current-password" required>
+    <label for="pw-new">New password (at least 10 characters)</label>
+    <input id="pw-new" type="password" autocomplete="new-password" minlength="10" required>
+    <p class="bad" id="pw-error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit">Change</button>
+      <button type="button" class="plain" id="pw-cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
