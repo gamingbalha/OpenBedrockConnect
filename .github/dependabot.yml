@@ -1,0 +1,14 @@
+# GitHub looks on every weekday for a new version of the library that speaks
+# Minecraft's network language. A new Minecraft version usually needs one.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 0 # without this, GitHub waits 3 days before it reports
+    allow:
+      - dependency-name: github.com/sandertv/gophertunnel
+    assignees:
+      - gamingbalha # so the owner gets a message
