@@ -22,6 +22,7 @@ type App struct {
 	sys          system
 	settingsPath string
 	interval     time.Duration
+	updates      *core.Updates
 
 	allowed atomic.Pointer[[]*net.IPNet] // the consoles' networks; the core asks from many goroutines
 
@@ -47,8 +48,9 @@ type system struct {
 
 // Open reads the data in dir. No world runs afterwards, even if some did
 // before. A list that can't be read is an error, and its file is left alone.
-func Open(dir string) (*App, error) {
-	return open(dir, system{
+// version is the app's own, like 1.0.4.
+func Open(dir, version string) (*App, error) {
+	return open(dir, version, system{
 		engine: func(lan func(net.IP) bool, keyDir string) core.Engine {
 			return core.NewManager(core.Options{KeyDir: keyDir, LAN: lan})
 		},
@@ -57,7 +59,7 @@ func Open(dir string) (*App, error) {
 	})
 }
 
-func open(dir string, sys system) (*App, error) {
+func open(dir, version string, sys system) (*App, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
@@ -67,7 +69,8 @@ func open(dir string, sys system) (*App, error) {
 		return nil, err
 	}
 	st.Running = nil
-	a := &App{sys: sys, settingsPath: filepath.Join(dir, "settings.json"), interval: checkInterval, runs: map[string]*run{}}
+	a := &App{sys: sys, settingsPath: filepath.Join(dir, "settings.json"), interval: checkInterval, runs: map[string]*run{},
+		updates: core.NewUpdates(filepath.Join(dir, "update.json"), "v"+version)}
 	a.stop = loadStopRule(a.settingsPath)
 	keyDir := filepath.Join(dir, "keys")
 	a.eng = &notingEngine{Engine: sys.engine(a.isLAN, keyDir), app: a}
@@ -107,10 +110,11 @@ func (e *notingEngine) StopAll() {
 }
 
 type stateView struct {
-	SupportedVersion string    `json:"supportedVersion"`
-	Note             string    `json:"note"` // why worlds stopped by themselves or could not start
-	Stop             stopRule  `json:"stop"`
-	Favourites       []favView `json:"favourites"`
+	SupportedVersion string          `json:"supportedVersion"`
+	Note             string          `json:"note"` // why worlds stopped by themselves or could not start
+	Stop             stopRule        `json:"stop"`
+	Favourites       []favView       `json:"favourites"`
+	Update           core.UpdateView `json:"update"`
 }
 
 type favView struct {
@@ -123,7 +127,7 @@ func (a *App) State() string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.noteJoins()
-	v := stateView{SupportedVersion: core.SupportedVersion, Note: a.note, Stop: a.stop, Favourites: []favView{}}
+	v := stateView{SupportedVersion: core.SupportedVersion, Note: a.note, Stop: a.stop, Favourites: []favView{}, Update: a.updates.View()}
 	for _, f := range a.lib.View() {
 		w := favView{FavouriteView: f}
 		if r := a.runs[f.ID]; r != nil {
@@ -218,6 +222,9 @@ func (a *App) ImportFile(data []byte) (int, error) {
 	defer a.mu.Unlock()
 	return a.lib.Import(data)
 }
+
+// SetAsk turns the questions to GitHub about newer versions, and so the notices, on or off.
+func (a *App) SetAsk(on bool) error { return a.updates.SetAsk(on) }
 
 // Licences returns the licences of the libraries in the app.
 func Licences() string { return licences.Text }

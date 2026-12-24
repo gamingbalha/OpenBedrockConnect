@@ -1,9 +1,13 @@
 package web
 
 import (
+	"html"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/gamingbalha/OpenBedrockConnect/core"
 )
 
 func TestStaticFilesServed(t *testing.T) {
@@ -23,7 +27,7 @@ func TestStaticFilesServed(t *testing.T) {
 	if regexp.MustCompile(`<script>|<script [^>]*>[^<]`).MatchString(html) || strings.Contains(html, `style="`) || strings.Contains(html, "<style") {
 		t.Fatal("inline script or style in index.html")
 	}
-	loads := regexp.MustCompile(`<a [^>]*>`).ReplaceAllString(html, "") // links may lead out, but nothing is loaded from there
+	loads := regexp.MustCompile(`<a [^>]*>|<pre[^>]*>[^<]*</pre>`).ReplaceAllString(html, "") // links and commands may lead out, but nothing is loaded from there
 	if strings.Contains(loads, "http://") || strings.Contains(loads, "https://") {
 		t.Fatal("index.html loads something from outside")
 	}
@@ -89,5 +93,32 @@ func TestScriptFindsItsElements(t *testing.T) {
 				t.Errorf("app.js uses %s %q, but index.html has none", c.kind, m[1])
 			}
 		}
+	}
+}
+
+// The window "How to update" must give the same commands as the guide.
+func TestUpdateCommandsAreThoseOfTheGuide(t *testing.T) {
+	readme, err := os.ReadFile("../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	guide := regexp.MustCompile("(?s)```bash\n(mkdir -p /root/obc .*?)\n```").FindStringSubmatch(string(readme))
+	page := regexp.MustCompile(`<pre id="update-command">([^<]*)</pre>`).FindStringSubmatch(newTestEnv(t).do("GET", "/", "").Body.String())
+	if guide == nil || page == nil {
+		t.Fatalf("commands found in the guide: %v, in the page: %v", guide != nil, page != nil)
+	}
+	if got := html.UnescapeString(page[1]); got != guide[1] {
+		t.Errorf("page:\n%s\nguide:\n%s", got, guide[1])
+	}
+}
+
+// A row says what is wrong. Whether an update helps is only known to the banner above.
+func TestScriptKnowsTheHintAboutNewerConsoles(t *testing.T) {
+	m := regexp.MustCompile(`HINT_NEWER = "([^"]+)"`).FindStringSubmatch(newTestEnv(t).do("GET", "/app.js", "").Body.String())
+	if m == nil || !strings.Contains(core.HintConsoleNewer, m[1]) {
+		t.Errorf("app.js looks for %q in %q", m, core.HintConsoleNewer)
+	}
+	if strings.Contains(core.HintConsoleNewer, "Update") {
+		t.Errorf("the hint promises an update: %q", core.HintConsoleNewer)
 	}
 }

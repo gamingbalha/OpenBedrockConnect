@@ -39,6 +39,7 @@ type Config struct {
 	KeyDir       string
 	PasswordPath string
 	State        core.State
+	Updates      *core.Updates
 	StartErrors  map[string]string // favourite ID → why it failed to start (from restore)
 	Log          *slog.Logger
 }
@@ -77,6 +78,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/export", s.auth(s.export))
 	mux.Handle("POST /api/import", s.auth(s.importFavs))
 	mux.Handle("POST /api/password", s.auth(s.changePassword))
+	mux.Handle("PUT /api/update", s.auth(s.setUpdate))
 	sub, _ := fs.Sub(staticFiles, "static")
 	mux.Handle("GET /", http.FileServerFS(sub))
 	mux.HandleFunc("GET /licences.txt", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, licences.Text) })
@@ -239,8 +241,16 @@ func answer(w http.ResponseWriter, code int, v any, err error) {
 
 func (s *Server) getState(w http.ResponseWriter, _ *http.Request, cs ctxSession) {
 	writeJSON(w, http.StatusOK, map[string]any{
-		"supportedVersion": core.SupportedVersion, "csrf": cs.csrf, "favourites": s.lib.View(),
+		"supportedVersion": core.SupportedVersion, "csrf": cs.csrf, "favourites": s.lib.View(), "update": s.cfg.Updates.View(),
 	})
+}
+
+func (s *Server) setUpdate(w http.ResponseWriter, r *http.Request, _ ctxSession) {
+	var in struct{ Ask bool }
+	if !readJSON(w, r, &in) {
+		return
+	}
+	answer(w, http.StatusOK, map[string]string{}, s.cfg.Updates.SetAsk(in.Ask))
 }
 
 type favInput struct {

@@ -83,7 +83,13 @@ shows no LAN worlds at all.
 
 ## Update
 
-Do steps 1 to 3 of the installation again. Your servers and your password stay.
+When a newer version is out, the web page says so. Press **How to update** there. It
+shows the commands and a button to copy them. They are steps 1 to 3 of the
+installation, so you can also just do those again. Your servers and your password stay.
+
+To find out, the service asks GitHub at most once a day, and only while the page is
+open. GitHub sees your internet address then, as every website does. You can switch
+this off under **Menu** → **Update notices**.
 
 ## Lost the password
 

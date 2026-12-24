@@ -21,7 +21,7 @@ The app is not in the Play Store. You download it here and install it by hand.
 
 Source: [Samsung's page about Auto Blocker](https://www.samsung.com/uk/support/mobile-devices/protect-your-galaxy-device-with-the-new-auto-blocker-feature/).
 
-**Updates:** the app does not update itself. Download the new version and install it the same way over the old one. Your servers stay.
+**Updates:** the app does not update itself, but it says when a newer version is out. Tap `Download` there and install the file the same way over the old one. Your servers stay. Running worlds stop, so switch them on again.
 
 **Remove it:** like any other app. That deletes your servers and all keys on the phone. Export your servers first (Menu, Export servers) if you want to keep them.
 
@@ -75,14 +75,15 @@ Stopping a world never interrupts a game. The console is connected to the real s
 **Joining fails**
 
 * If a server says "Consoles can't join", the reason is below it. Since Minecraft 1.26.70, consoles only join servers that have HTTPS with a trusted certificate for exactly the address you typed in.
-* After a Minecraft update, the app may need an update too.
+* After a Minecraft update, the app may need an update too. It tells you when there is one.
 
 ## Good to know
 
 * Everyone in the same WiFi can see and join your running worlds, and so learn the server's address. LAN worlds have no password. In someone else's WiFi, switch them on only while you need them.
 * If the phone changes to another WiFi with the same address range within one minute, the app does not notice it, and the worlds go on there.
 * The app stores no passwords or accounts. Your servers and keys stay on the phone and are left out of Android's backups. To move to a new phone, use Export servers and Import servers.
-* The app sends nothing to its makers. It only talks to the consoles in your network and to the servers you added.
+* The app sends nothing to its makers. It talks to the consoles in your network, to the servers you added, and to GitHub.
+* It asks GitHub whether a newer version is out, at most once a day and only while the app is open. GitHub sees your internet address then, as every website does. You can switch this off under Menu, Update notices.
 * The licences of the software inside the app are under Menu, Help, Licences.
 
 ## From 2027: Google's check of app makers

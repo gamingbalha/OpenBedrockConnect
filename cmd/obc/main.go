@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -103,16 +104,8 @@ func setup(dataDir, webAddr, lanAddr string, log *slog.Logger) (*http.Server, *c
 		return nil, nil, err // never start over an unreadable state: it would be overwritten
 	}
 	pwPath := filepath.Join(dataDir, "password")
-	if _, err := os.Stat(pwPath); errors.Is(err, fs.ErrNotExist) {
-		pw := web.GeneratePassword()
-		h, err := web.HashPassword(pw)
-		if err == nil {
-			err = web.WritePasswordFile(pwPath, h, -1, -1)
-		}
-		if err != nil {
-			return nil, nil, err
-		}
-		log.Warn("no web password was set, so one was created; change it on the web page", "password", pw)
+	if _, err := os.Stat(pwPath); errors.Is(err, fs.ErrNotExist) { // don't make one up: it would have to go into the log
+		return nil, nil, fmt.Errorf("there is no web password yet, make one with: obc reset-password -data %s", dataDir)
 	}
 	cert, err := ensureCert(dataDir)
 	if err != nil {
@@ -121,8 +114,8 @@ func setup(dataDir, webAddr, lanAddr string, log *slog.Logger) (*http.Server, *c
 	keyDir := filepath.Join(dataDir, "keys")
 	m := core.NewManager(core.Options{ListenAddr: lanAddr, KeyDir: keyDir, Logger: log})
 	startErrs := restore(m, st, log)
-	srv := web.New(web.Config{Engine: m, StatePath: statePath, KeyDir: keyDir, PasswordPath: pwPath,
-		State: st, StartErrors: startErrs, Log: log})
+	srv := web.New(web.Config{Engine: m, StatePath: statePath, KeyDir: keyDir, PasswordPath: pwPath, State: st,
+		Updates: core.NewUpdates(filepath.Join(dataDir, "update.json"), ownVersion()), StartErrors: startErrs, Log: log})
 	hs := &http.Server{
 		Addr:              webAddr,
 		Handler:           srv.Handler(),
@@ -133,6 +126,15 @@ func setup(dataDir, webAddr, lanAddr string, log *slog.Logger) (*http.Server, *c
 		IdleTimeout:       2 * time.Minute,
 	}
 	return hs, m, nil
+}
+
+// ownVersion is the release tag Go wrote into this program. Any other build gives something else.
+func ownVersion() string {
+	bi, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	return bi.Main.Version
 }
 
 // restore starts the worlds that were running before and returns why any failed.

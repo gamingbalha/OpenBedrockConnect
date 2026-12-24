@@ -195,6 +195,13 @@ class MainActivity : ComponentActivity() {
             stopAll = { act { engine.stop(null) } },
             importFile = { importFile.launch(arrayOf("*/*")) },
             exportFile = { exportFile.launch("open-bedrock-connect-favourites.json") },
+            notices = {
+                val on = !s.update.ask
+                scope.launch {
+                    message = attempt { engine.setAsk(on) }?.let { Message(it, true) }
+                        ?: Message("Update notices are ${if (on) "on" else "off"}.", false)
+                }
+            },
             settings = { window = SETTINGS },
             help = { window = HELP },
         ))

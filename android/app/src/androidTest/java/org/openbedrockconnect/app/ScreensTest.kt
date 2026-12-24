@@ -1,7 +1,5 @@
 package org.openbedrockconnect.app
 
-import android.app.Instrumentation
-import android.content.Intent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -20,7 +18,6 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -121,18 +118,19 @@ class ScreensTest {
         ui.onNodeWithText("Copyright © 2026 Ben Kasdaoui", substring = true).assertIsDisplayed()
         ui.onNodeWithText("Not an official Minecraft product.", substring = true).assertIsDisplayed()
 
-        val opened = mutableListOf<String?>()
-        val browser = object : Instrumentation.ActivityMonitor() { // answers instead of a real browser
-            override fun onStartActivity(intent: Intent) = Instrumentation.ActivityResult(0, null).also { opened += intent.dataString }
-        }
-        val phone = InstrumentationRegistry.getInstrumentation()
-        phone.addMonitor(browser)
-        try {
+        val opened = Phone.opened {
             for (link in listOf("Ben-Makes.com", "Open Bedrock Connect on GitHub")) ui.onNodeWithContentDescription(link).performClick()
-        } finally {
-            phone.removeMonitor(browser)
         }
         assertEquals(listOf("https://www.ben-makes.com", "https://github.com/gamingbalha/OpenBedrockConnect"), opened)
+    }
+
+    @Test fun updateNoticesCanBeSwitched() {
+        waitForText("Servers")
+        menu("Update notices: off") // as Phone.prepare left them
+        waitForText("Update notices are on.")
+        menu("Update notices: on")
+        waitForText("Update notices are off.")
+        assertEquals(false, runBlocking { Phone.engine.state().update.ask })
     }
 
     @Test fun helpLeadsToLicences() {

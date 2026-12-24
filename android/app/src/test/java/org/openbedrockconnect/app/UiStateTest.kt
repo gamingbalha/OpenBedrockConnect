@@ -11,6 +11,7 @@ class UiStateTest {
         val s = parseState(File("../../mobile/testdata/state.json").readText())
         assertEquals("", s.note)
         assertEquals(StopRule(StopAfter.TIME, 120), s.stop)
+        assertEquals(Update("1.0.3", "1.0.4", latest = false, ask = true), s.update)
         assertEquals(true, s.supportedVersion.startsWith("1."))
         assertEquals(4, s.favourites.size)
         val (online, problem, failed, off) = s.favourites

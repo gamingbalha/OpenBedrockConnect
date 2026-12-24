@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"path/filepath"
@@ -97,7 +98,11 @@ func newTestApp(t *testing.T, dir string) *testApp {
 	t.Helper()
 	ta := &testApp{t: t, dir: dir, eng: &fakeEngine{infos: map[string]core.EmulatorInfo{}, failStart: map[string]error{}},
 		clock: time.Unix(1_800_000_000, 0), ifs: wifi("192.168.178.20/24")}
-	a, err := open(dir, system{
+	upPath := filepath.Join(dir, "update.json")
+	if _, err := os.Stat(upPath); err != nil { // checked just now, so no test asks GitHub
+		ta.must(os.WriteFile(upPath, fmt.Appendf(nil, `{"checked":%d,"newest":"v1.0.4"}`, time.Now().Unix()), 0o600))
+	}
+	a, err := open(dir, "1.0.3", system{
 		engine: func(func(net.IP) bool, string) core.Engine { return ta.eng },
 		ifaces: func() ([]iface, error) { ta.mu.Lock(); defer ta.mu.Unlock(); return ta.ifs, nil },
 		now:    func() time.Time { ta.mu.Lock(); defer ta.mu.Unlock(); return ta.clock },
@@ -198,13 +203,27 @@ func TestOpenForgetsRunning(t *testing.T) {
 	}
 }
 
+func TestUpdateNoticeAndItsSwitch(t *testing.T) {
+	dir := t.TempDir()
+	ta := newTestApp(t, dir)
+	if got, want := ta.view().Update, (core.UpdateView{Version: "1.0.3", Newer: "1.0.4", Ask: true}); got != want {
+		t.Errorf("on: %+v, want %+v", got, want)
+	}
+	ta.must(ta.SetAsk(false))
+	for when, app := range map[string]*testApp{"off": ta, "off after a restart": newTestApp(t, dir)} {
+		if got, want := app.view().Update, (core.UpdateView{Version: "1.0.3"}); got != want {
+			t.Errorf("%s: %+v, want %+v", when, got, want)
+		}
+	}
+}
+
 func TestOpenRefusesDamagedState(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "state.json")
 	if err := os.WriteFile(path, []byte("garbage"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Open(dir); err == nil {
+	if _, err := Open(dir, ""); err == nil {
 		t.Fatal("a damaged list was accepted")
 	}
 	if b, err := os.ReadFile(path); err != nil || string(b) != "garbage" {

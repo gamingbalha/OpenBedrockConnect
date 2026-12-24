@@ -11,7 +11,7 @@ import (
 // Plain-language hints for the join failures a console owner can fix.
 const (
 	HintNotSignedIn  = "A console tried to join without being signed in to a Microsoft account. Sign in to Minecraft on the console and try again."
-	HintConsoleNewer = "Minecraft on a console is newer than this version of Open Bedrock Connect supports. Update Open Bedrock Connect."
+	HintConsoleNewer = "Minecraft on a console is newer than this version of Open Bedrock Connect supports."
 	HintConsoleOlder = "Minecraft on a console is older than this version of Open Bedrock Connect supports. Update Minecraft on the console."
 )
 

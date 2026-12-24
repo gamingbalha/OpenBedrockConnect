@@ -30,7 +30,7 @@ private val sections = listOf(
     ),
     "Joining fails" to listOf(
         "If a server says \"Consoles can't join\", the reason is below it. Since Minecraft 1.26.70, consoles only join servers that have HTTPS with a trusted certificate for exactly the address you typed in.",
-        "After a Minecraft update, this app may need an update too.",
+        "After a Minecraft update, this app may need an update too. It tells you when there is one.",
     ),
     "Good to know" to listOf(
         "Everyone in the same WiFi can see and join your running worlds.",

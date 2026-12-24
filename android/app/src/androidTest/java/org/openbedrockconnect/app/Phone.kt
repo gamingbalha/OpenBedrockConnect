@@ -2,7 +2,9 @@ package org.openbedrockconnect.app
 
 import android.Manifest
 import android.app.ActivityManager
+import android.app.Instrumentation
 import android.app.NotificationManager
+import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
@@ -21,8 +23,21 @@ object Phone {
             engine.stop(null)
             engine.state().favourites.forEach { engine.remove(it.id) }
             engine.setStop(StopRule(StopAfter.TIME, 120))
+            engine.setAsk(false) // no test may depend on what GitHub answers
         }
         check(waitFor(10) { !serviceRuns() }) { "the service of the last test still runs" }
+    }
+
+    /** The addresses that clicks open in the browser. No browser opens. */
+    fun opened(clicks: () -> Unit): List<String?> {
+        val opened = mutableListOf<String?>()
+        val browser = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent) = Instrumentation.ActivityResult(0, null).also { opened += intent.dataString }
+        }
+        val phone = InstrumentationRegistry.getInstrumentation()
+        phone.addMonitor(browser)
+        try { clicks() } finally { phone.removeMonitor(browser) }
+        return opened
     }
 
     fun running() = runBlocking { engine.running() }

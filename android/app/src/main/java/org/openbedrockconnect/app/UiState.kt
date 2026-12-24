@@ -3,7 +3,10 @@ package org.openbedrockconnect.app
 import org.json.JSONObject
 import java.util.Locale
 
-data class UiState(val supportedVersion: String, val note: String, val stop: StopRule, val favourites: List<Fav>)
+data class UiState(val supportedVersion: String, val note: String, val stop: StopRule, val favourites: List<Fav>, val update: Update)
+
+/** core.UpdateView */
+data class Update(val version: String, val newer: String, val latest: Boolean, val ask: Boolean)
 
 enum class StopAfter { TIME, JOIN, NEVER } // "time", "join", "never" in Go
 
@@ -25,10 +28,12 @@ fun parseState(json: String): UiState {
     val s = JSONObject(json)
     val stop = s.getJSONObject("stop")
     val favs = s.getJSONArray("favourites")
+    val update = s.getJSONObject("update")
     return UiState(
         s.getString("supportedVersion"), s.getString("note"),
         StopRule(StopAfter.valueOf(stop.getString("after").uppercase(Locale.ROOT)), stop.getInt("minutes")),
         List(favs.length()) { parseFav(favs.getJSONObject(it)) },
+        Update(update.getString("version"), update.getString("newer"), update.getBoolean("latest"), update.getBoolean("ask")),
     )
 }
 

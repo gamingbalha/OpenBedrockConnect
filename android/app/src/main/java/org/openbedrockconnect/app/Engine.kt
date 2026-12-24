@@ -16,10 +16,11 @@ class Engine(context: Context) {
     val worker: CoroutineDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     private val dir = context.noBackupFilesDir.path // Android leaves this folder out of backups
+    private val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     private var app: App? = null // only used on worker
 
     private suspend fun <T> go(call: App.() -> T): T =
-        withContext(worker) { (app ?: Mobile.open(dir).also { app = it }).call() }
+        withContext(worker) { (app ?: Mobile.open(dir, version).also { app = it }).call() }
 
     suspend fun state(): UiState = go { parseState(state()) }
     suspend fun running(): Int = go { running().toInt() }
@@ -33,5 +34,6 @@ class Engine(context: Context) {
     suspend fun exportFile(): ByteArray = go { exportFile() }
     suspend fun importFile(data: ByteArray): Int = go { importFile(data).toInt() }
     suspend fun setStop(rule: StopRule) = go { setStop(rule.after.name.lowercase(Locale.ROOT), rule.minutes.toLong()) }
+    suspend fun setAsk(on: Boolean) = go { setAsk(on) }
     suspend fun licences(): String = withContext(worker) { Mobile.licences() }
 }

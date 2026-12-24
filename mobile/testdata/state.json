@@ -76,5 +76,11 @@
       "info": null,
       "stopsAt": 0
     }
-  ]
+  ],
+  "update": {
+    "version": "1.0.3",
+    "newer": "1.0.4",
+    "latest": false,
+    "ask": true
+  }
 }

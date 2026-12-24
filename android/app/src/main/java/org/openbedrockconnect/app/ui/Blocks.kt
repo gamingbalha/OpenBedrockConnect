@@ -124,18 +124,23 @@ fun BlockSwitch(on: Boolean, description: String, enabled: Boolean, onChange: (B
     )
 }
 
+/** Opens a web page in the browser. */
+@Composable
+fun browser(): (String) -> Unit {
+    val browser = LocalUriHandler.current
+    return { url -> try { browser.openUri(url) } catch (_: IllegalArgumentException) { } } // this phone has no browser
+}
+
 /** A picture that opens a web page in the browser. */
 @Composable
 fun IconLink(picture: Int, description: String, url: String) {
     val c = LocalColors.current
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val browser = LocalUriHandler.current
+    val open = browser()
     Box(
         Modifier.focusFrame(source).background(c.card).size(48.dp).alpha(if (pressed) 0.6f else 1f)
-            .clickable(source, null, onClickLabel = "open in the browser") {
-                try { browser.openUri(url) } catch (e: IllegalArgumentException) { } // this phone has no browser
-            },
+            .clickable(source, null, onClickLabel = "open in the browser") { open(url) },
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(picture), description, Modifier.size(24.dp), tint = c.logo) }
 }

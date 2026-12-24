@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/gamingbalha/OpenBedrockConnect/core"
 )
@@ -100,10 +101,14 @@ func newTestEnv(t *testing.T) *testEnv {
 	if err := WritePasswordFile(pwPath, hash, -1, -1); err != nil {
 		t.Fatal(err)
 	}
+	upPath := filepath.Join(dir, "update.json") // checked just now, so no test asks GitHub
+	if err := os.WriteFile(upPath, fmt.Appendf(nil, `{"checked":%d,"newest":"v1.0.4"}`, time.Now().Unix()), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	eng := newFakeEngine()
 	srv := New(Config{
 		Engine: eng, StatePath: filepath.Join(dir, "state.json"), KeyDir: filepath.Join(dir, "keys"),
-		PasswordPath: pwPath, State: core.State{Version: 1},
+		PasswordPath: pwPath, State: core.State{Version: 1}, Updates: core.NewUpdates(upPath, "v1.0.3"),
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
 	return &testEnv{t: t, srv: srv, h: srv.Handler(), eng: eng, dir: dir}
@@ -494,5 +499,30 @@ func TestPasswordResetFromShellEndsSessions(t *testing.T) {
 	}
 	if w := e.do("GET", "/api/state", ""); w.Code != 401 {
 		t.Fatalf("session survived the reset: %d", w.Code)
+	}
+}
+
+func TestUpdateNoticeAndItsSwitch(t *testing.T) {
+	e := newTestEnv(t)
+	if w := e.do("PUT", "/api/update", `{"ask":false}`); w.Code != 401 {
+		t.Fatalf("switched without a login: %d", w.Code)
+	}
+	e.login()
+	want := func(newer string, ask bool) {
+		t.Helper()
+		var s struct{ Update core.UpdateView }
+		if err := json.Unmarshal(e.do("GET", "/api/state", "").Body.Bytes(), &s); err != nil {
+			t.Fatal(err)
+		}
+		if s.Update != (core.UpdateView{Version: "1.0.3", Newer: newer, Ask: ask}) {
+			t.Errorf("update = %+v, want newer %q, ask %v", s.Update, newer, ask)
+		}
+	}
+	want("1.0.4", true)
+	for _, on := range []bool{false, true} {
+		if w := e.do("PUT", "/api/update", fmt.Sprintf(`{"ask":%v}`, on)); w.Code != 200 {
+			t.Fatalf("switch to %v: %d %s", on, w.Code, w.Body)
+		}
+		want(map[bool]string{true: "1.0.4"}[on], on)
 	}
 }

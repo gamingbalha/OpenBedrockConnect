@@ -57,6 +57,7 @@ import org.openbedrockconnect.app.R
 import org.openbedrockconnect.app.StopRule
 import org.openbedrockconnect.app.Tone
 import org.openbedrockconnect.app.UiState
+import org.openbedrockconnect.app.Update
 import org.openbedrockconnect.app.pictureOf
 import org.openbedrockconnect.app.statusOf
 import org.openbedrockconnect.app.stopLine
@@ -70,7 +71,7 @@ private const val HINT_NEWER = "newer than this version" // as in web/static/app
 /** What the list can ask for. */
 class ListActions(
     val add: () -> Unit, val edit: (Fav) -> Unit, val switch: (Fav, Boolean) -> Unit, val startAll: () -> Unit, val stopAll: () -> Unit,
-    val importFile: () -> Unit, val exportFile: () -> Unit, val settings: () -> Unit, val help: () -> Unit,
+    val importFile: () -> Unit, val exportFile: () -> Unit, val notices: () -> Unit, val settings: () -> Unit, val help: () -> Unit,
 )
 
 /** A note above the list, for example what an import did. */
@@ -82,7 +83,7 @@ fun ListScreen(state: UiState, message: Message?, switching: Map<String, Boolean
     val c = LocalColors.current
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     Column(Modifier.fillMaxSize().background(c.page)) {
-        Header("Supports Minecraft ${state.supportedVersion}", actions)
+        Header(state, actions)
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(sides),
             contentPadding = PaddingValues(12.dp, 20.dp, 12.dp, 12.dp),
@@ -91,8 +92,10 @@ fun ListScreen(state: UiState, message: Message?, switching: Map<String, Boolean
         ) {
             val wide = Modifier.widthIn(max = 640.dp).fillMaxWidth()
             if (state.favourites.any { HINT_NEWER in it.info?.hint.orEmpty() }) item {
-                Box(wide) { Banner("A console with a newer Minecraft tried to join. Update Open Bedrock Connect.", c.why) }
+                val advice = if (state.update.latest) "There is no newer version of Open Bedrock Connect yet." else "Update Open Bedrock Connect."
+                Box(wide) { Banner("A console with a newer Minecraft tried to join. $advice", c.why) }
             }
+            if (state.update.newer.isNotEmpty()) item { UpdateNotice(state.update, wide) }
             if (state.note.isNotEmpty()) item { Box(wide) { Banner(state.note, c.why) } }
             if (message != null) item { Box(wide) { Banner(message.text, if (message.bad) c.bad else c.text) } }
             item { Head(state.favourites, wide, actions.add) }
@@ -105,9 +108,23 @@ fun ListScreen(state: UiState, message: Message?, switching: Map<String, Boolean
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Header(version: String, actions: ListActions) {
+private fun UpdateNotice(u: Update, modifier: Modifier) {
+    val open = browser()
+    Column(modifier.block(LocalColors.current.card).padding(16.dp, 13.dp, 16.dp, 17.dp), Arrangement.spacedBy(10.dp)) {
+        Text("Version ${u.newer} is out. You have ${u.version}.", fontWeight = FontWeight.SemiBold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            BlockButton("What is new") { open("$PROJECT/releases/latest") }
+            MainButton("Download") { open("$PROJECT/releases/download/v${u.newer}/open-bedrock-connect-${u.newer}.apk") }
+        }
+    }
+}
+
+@Composable
+private fun Header(state: UiState, actions: ListActions) {
     val c = LocalColors.current
+    val own = state.update.version
     Box(Modifier.fillMaxWidth().background(c.card), contentAlignment = Alignment.BottomCenter) {
         Row(
             Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
@@ -116,9 +133,9 @@ private fun Header(version: String, actions: ListActions) {
         ) {
             Column(Modifier.weight(1f)) {
                 Heading("Open Bedrock Connect", size = 15f)
-                Text(version, color = c.muted, fontSize = 11.5.sp, lineHeight = 16.sp)
+                Text("${if (own.isEmpty()) "Supports" else "Version $own, supports"} Minecraft ${state.supportedVersion}", color = c.muted, fontSize = 11.5.sp, lineHeight = 16.sp)
             }
-            Menu(actions)
+            Menu(state.update, actions)
         }
         Column(Modifier.fillMaxWidth()) { // the lower edge of the block
             Box(Modifier.fillMaxWidth().height(5.dp).background(c.shade))
@@ -155,7 +172,7 @@ private fun Footer() {
 }
 
 @Composable
-private fun Menu(actions: ListActions) {
+private fun Menu(update: Update, actions: ListActions) {
     val c = LocalColors.current
     var open by remember { mutableStateOf(false) }
     Box {
@@ -163,9 +180,12 @@ private fun Menu(actions: ListActions) {
         DropdownMenu(open, { open = false }, shape = RectangleShape, containerColor = c.card, tonalElevation = 0.dp,
             shadowElevation = 0.dp, border = BorderStroke(Border, c.line)) {
             Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).widthIn(min = 200.dp), Arrangement.spacedBy(6.dp)) {
-                for ((text, action) in listOf(
+                for ((text, action) in listOfNotNull(
                     "Start all" to actions.startAll, "Stop all" to actions.stopAll, "Import servers" to actions.importFile,
-                    "Export servers" to actions.exportFile, "Settings" to actions.settings, "Help" to actions.help,
+                    "Export servers" to actions.exportFile,
+                    // Without a version of its own the app never asks for a newer one.
+                    ("Update notices: ${if (update.ask) "on" else "off"}" to actions.notices).takeIf { update.version.isNotEmpty() },
+                    "Settings" to actions.settings, "Help" to actions.help,
                 )) BlockButton(text, Modifier.fillMaxWidth(), start = true) { open = false; action() }
             }
         }

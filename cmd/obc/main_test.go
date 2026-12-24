@@ -116,17 +116,23 @@ func TestServeKeepsRunningWhenPortBusy(t *testing.T) {
 	}
 }
 
-func TestSetupCreatesPasswordWhenMissing(t *testing.T) {
-	dir := t.TempDir()
-	hs, m, err := setup(dir, "127.0.0.1:0", "127.0.0.1:0", quiet)
-	if err != nil {
+func TestSetupNeedsPassword(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "new")
+	_, m, err := setup(dir, "127.0.0.1:0", "127.0.0.1:0", quiet)
+	if err == nil {
+		m.StopAll()
+		t.Fatal("started without a password")
+	}
+	if want := "obc reset-password -data " + dir; !strings.Contains(err.Error(), want) {
+		t.Fatalf("%q does not name the way out: %s", err, want)
+	}
+	if err := run([]string{"reset-password", "-data", dir}, quiet); err != nil {
+		t.Fatalf("the advice does not work: %v", err)
+	}
+	if _, m, err = setup(dir, "127.0.0.1:0", "127.0.0.1:0", quiet); err != nil {
 		t.Fatal(err)
 	}
-	defer m.StopAll()
-	_ = hs
-	if b, err := os.ReadFile(filepath.Join(dir, "password")); err != nil || !strings.HasPrefix(string(b), "$argon2id$") {
-		t.Fatalf("password file %q %v", b, err)
-	}
+	m.StopAll()
 }
 
 func TestSetupRefusesCorruptState(t *testing.T) {

@@ -69,6 +69,7 @@ The [guide for the app](docs/android.md) explains the questions Android asks, up
 * The service refuses every request from outside a home network. The web page has a password and uses HTTPS. The service runs as its own user with as few rights as possible.
 * It never asks for a Microsoft account. What a console sends about its account while joining is neither stored nor passed on.
 * Everyone in your network can see and join your LAN worlds, because LAN worlds have no password.
+* It asks GitHub whether a newer version is out, at most once a day and only while you have the web page or the app open. GitHub sees your internet address then, as every website does. You can switch this off in the menu.
 
 ## What was tested
 

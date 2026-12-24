@@ -8,6 +8,7 @@ const HINT_NEWER = "newer than this version";
 let csrf = "";
 let editing = null; // favourite being edited, or null when adding
 let timer = null;
+let update = {}; // what the service knows about newer versions
 
 async function api(method, path, body) {
   const opts = { method, headers: {} };
@@ -62,12 +63,22 @@ function closeMenu() { $("menu").hidePopover?.(); }
 async function refresh() {
   const s = await api("GET", "/api/state");
   csrf = s.csrf;
-  setText($("version"), `Supports Minecraft ${s.supportedVersion}`);
+  renderUpdate(s.update, s.supportedVersion);
   show($("login"), false);
   show($("app"), true);
   show($("btn-menu"), true);
   render(s.favourites || []);
   if (!timer) timer = setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 5000);
+}
+
+function renderUpdate(u, minecraft) {
+  update = u;
+  setText($("version"), `${u.version ? `Version ${u.version}, supports` : "Supports"} Minecraft ${minecraft}`);
+  setText($("update-text"), `Version ${u.newer} is out. You have ${u.version}.`);
+  show($("update"), Boolean(u.newer));
+  setText($("newer"), `A console with a newer Minecraft tried to join. ${u.latest ? "There is no newer version of Open Bedrock Connect yet." : "Update Open Bedrock Connect."}`);
+  setText($("btn-ask"), `Update notices: ${u.ask ? "on" : "off"}`);
+  show($("btn-ask"), Boolean(u.version)); // without a version of its own the service never asks
 }
 
 // render updates the rows in place, so a refresh takes away neither the
@@ -250,6 +261,33 @@ async function importFile() {
   refresh().catch(() => {});
 }
 
+async function switchNotices() {
+  const ask = !update.ask; // a refresh may change update meanwhile
+  try {
+    await api("PUT", "/api/update", { ask });
+    message(`Update notices are ${ask ? "on" : "off"}.`, true);
+  } catch (e) {
+    message(e.message);
+  }
+  refresh().catch(() => {});
+}
+
+function openUpdate() {
+  $("update-dialog-title").textContent = `Update to ${update.newer}`;
+  $("update-copy").textContent = "Copy";
+  $("update-dialog").showModal();
+}
+
+async function copyCommand() {
+  getSelection().selectAllChildren($("update-command")); // if the browser refuses, it can still be copied by hand
+  try {
+    await navigator.clipboard.writeText($("update-command").textContent);
+    $("update-copy").textContent = "Copied";
+  } catch {
+    $("update-copy").textContent = "Copy it by hand";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   $("login-form").addEventListener("submit", login);
   for (const b of document.querySelectorAll("[data-all]")) b.addEventListener("click", () => act(b, `/api/${b.dataset.all}`));
@@ -260,6 +298,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("menu").addEventListener("click", (ev) => { if (ev.target !== $("menu")) closeMenu(); });
   $("btn-import").addEventListener("click", () => $("import-file").click());
   $("import-file").addEventListener("change", importFile);
+  $("btn-ask").addEventListener("click", switchNotices);
+  $("btn-update").addEventListener("click", openUpdate);
+  $("update-copy").addEventListener("click", copyCommand);
+  $("update-close").addEventListener("click", () => $("update-dialog").close());
   $("btn-password").addEventListener("click", () => {
     show($("pw-error"), false);
     $("pw-dialog").showModal();

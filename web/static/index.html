@@ -23,6 +23,7 @@
   <button type="button" class="plain phone-only" data-all="stop-all">Stop all</button>
   <button type="button" class="plain" id="btn-import">Import servers</button>
   <a class="button plain" href="/api/export" download>Export servers</a>
+  <button type="button" class="plain" id="btn-ask"></button>
   <button type="button" class="plain" id="btn-password">Change password</button>
   <a class="button plain" href="/licences.txt">Licences</a>
   <button type="button" class="plain" id="btn-logout">Log out</button>
@@ -30,7 +31,7 @@
 <input id="import-file" type="file" accept=".json,application/json" hidden>
 
 <main>
-  <p class="banner why" id="newer" hidden>A console with a newer Minecraft tried to join. Update Open Bedrock Connect.</p>
+  <p class="banner why" id="newer" hidden></p>
   <p class="banner" id="message" role="alert" hidden></p>
 
   <section id="login" hidden>
@@ -45,6 +46,11 @@
   </section>
 
   <section id="app" hidden>
+    <div class="banner" id="update" hidden>
+      <p id="update-text"></p>
+      <a class="button plain" href="https://github.com/gamingbalha/OpenBedrockConnect/releases/latest" target="_blank" rel="noopener">What is new</a>
+      <button type="button" id="btn-update">How to update</button>
+    </div>
     <div class="head">
       <div>
         <h2>Servers</h2>
@@ -117,6 +123,19 @@
       <button type="button" class="plain" id="pw-cancel">Cancel</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="update-dialog" class="window" aria-labelledby="update-dialog-title">
+  <h2 id="update-dialog-title"></h2>
+  <p>Run this as root on the machine this page comes from. Your servers and your password stay. The LAN worlds are gone for a few seconds.</p>
+  <pre id="update-command">mkdir -p /root/obc &amp;&amp; cd /root/obc
+from=https://github.com/gamingbalha/OpenBedrockConnect/releases/latest/download
+wget -N $from/obc-linux-$(dpkg --print-architecture) $from/{install.sh,uninstall.sh,obc.service,SHA256SUMS}
+sha256sum --check --ignore-missing SHA256SUMS &amp;&amp; bash install.sh</pre>
+  <div class="actions">
+    <button type="button" id="update-copy"></button>
+    <button type="button" class="plain" id="update-close">Close</button>
+  </div>
 </dialog>
 </body>
 </html>
